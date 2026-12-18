@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Products - E-Commerce Store</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 780px; margin: 32px auto; padding: 0 16px;">
+  <nav style="display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+    <a href="/">Home</a>
+    <a href="/products">Products</a>
+    <a href="/checkout">Checkout</a>
+  </nav>
+
+  <h2>Products</h2>
+  <p>Pick a category or type a product name to filter the list.</p>
+
+  <div style="margin-bottom: 16px;">
+    <select id="cat">
+      <option value="">All Categories</option>
+      <option value="Books">Books</option>
+      <option value="Electronics">Electronics</option>
+      <option value="Fashion">Fashion</option>
+      <option value="Home">Home</option>
+      <option value="Beauty">Beauty</option>
+    </select>
+    <input id="q" placeholder="Search product name..." style="margin-left: 8px;">
+    <button id="btn" type="button" style="margin-left: 8px;">Search</button>
+  </div>
+
+  <table style="width: 100%; border-collapse: collapse;">
+    <thead>
+      <tr>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Product</th>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Category</th>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Price</th>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Stock</th>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Rating</th>
+        <th style="text-align: left; border-bottom: 1px solid #ccc; padding: 8px;">Reviews</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+
+  <script>
+    async function loadProducts() {
+      const c = encodeURIComponent(cat.value);
+      const search = q.value.trim().toLowerCase();
+      const r = await fetch("/recommend?category=" + c + "&top_n=100");
+      const j = await r.json();
+      const list = (j.recommendations || []).filter(function(p) {
+        return !search || String(p.product_name).toLowerCase().includes(search);
+      });
+      rows.innerHTML = list.map(function(p) {
+        return "<tr>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'><a href='/product?id=" + p.product_id + "'>" + p.product_name + "</a></td>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'>" + p.category + "</td>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'>$" + p.price + "</td>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'>" + p.stock + "</td>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'>" + p.avg_rating + "</td>" +
+          "<td style='padding: 8px; border-bottom: 1px solid #eee;'>" + p.review_count + "</td>" +
+        "</tr>";
+      }).join("");
+    }
+    cat.onchange = loadProducts;
+    btn.onclick = loadProducts;
+    loadProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Order Delivery Predictor</title>
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px;">
+  <nav style="display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+    <a href="/">Home</a>
+    <a href="/products">Products</a>
+    <a href="/checkout">Checkout</a>
+  </nav>
+
+  <h2>Order Delivery Predictor</h2>
+  <form id="f">
+    <label>Order Date: <input name="order_date" value="2026-06-15"></label><br><br>
+    <label>Order Value: <input name="order_value" type="number" step="0.01" value="75.0"></label><br><br>
+    <label>Age: <input name="age" type="number" value="32"></label><br><br>
+    <label>Loyalty Score: <input name="loyalty_score" type="number" step="0.1" value="70.0"></label><br><br>
+    <label>Category:
+      <select id="cat" name="product_category">
+        <option value="Books" selected>Books</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Home">Home</option>
+      </select>
+    </label><br><br>
+    <label>Payment:
+      <select name="payment_method">
+        <option value="Wallet" selected>Wallet</option>
+        <option value="Credit Card">Credit Card</option>
+        <option value="Debit Card">Debit Card</option>
+        <option value="UPI">UPI</option>
+        <option value="COD">COD</option>
+      </select>
+    </label><br><br>
+    <label>Gender:
+      <select name="gender">
+        <option value="male" selected>male</option>
+        <option value="female">female</option>
+        <option value="other">other</option>
+      </select>
+    </label><br><br>
+    <label>City:
+      <select name="city">
+        <option value="Mumbai" selected>Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Hyderabad">Hyderabad</option>
+        <option value="Chennai">Chennai</option>
+      </select>
+    </label><br><br>
+    <button type="submit">Predict</button>
+    <button type="button" id="recBtn">Load Recommendations</button>
+  </form>
+  <p id="out"></p>
+  <h3>Top Rated Products</h3>
+  <ul id="recs"></ul>
+  <script>
+    async function loadRecs() {
+      const c = encodeURIComponent(cat.value);
+      const r = await fetch("/recommend?category=" + c + "&top_n=5");
+      const j = await r.json();
+      recs.innerHTML = j.recommendations.map(function(p) {
+        return "<li><a href='/product?id=" + p.product_id + "'>" + p.product_name + "</a> ($" + p.price + ") - Rating: " + p.avg_rating + " (" + p.review_count + " reviews)</li>";
+      }).join("");
+    }
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      d.order_value = +d.order_value;
+      d.age = +d.age;
+      d.loyalty_score = +d.loyalty_score;
+      const r = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(d)
+      });
+      const j = await r.json();
+      out.innerText = "Delivery Probability: " + j.delivery_probability;
+      await loadRecs();
+    };
+    recBtn.onclick = loadRecs;
+    loadRecs();
+  </script>
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Checkout - E-Commerce Store</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 680px; margin: 32px auto; padding: 0 16px;">
+  <nav style="display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+    <a href="/">Home</a>
+    <a href="/products">Products</a>
+    <a href="/checkout">Checkout</a>
+  </nav>
+
+  <h2>Checkout & Delivery Check</h2>
+  <form id="f">
+    <label>Order Date: <input name="order_date" value="2026-12-18"></label><br><br>
+    <label>Order Value: <input id="val" name="order_value" type="number" step="0.01" value="75.0"></label><br><br>
+    <label>Age: <input name="age" type="number" value="32"></label><br><br>
+    <label>Loyalty Score: <input name="loyalty_score" type="number" step="0.1" value="70.0"></label><br><br>
+    <label>Category:
+      <select id="cat" name="product_category">
+        <option value="Books" selected>Books</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Fashion">Fashion</option>
+        <option value="Home">Home</option>
+        <option value="Beauty">Beauty</option>
+      </select>
+    </label><br><br>
+    <label>Payment:
+      <select name="payment_method">
+        <option value="Wallet" selected>Wallet</option>
+        <option value="Credit Card">Credit Card</option>
+        <option value="Debit Card">Debit Card</option>
+        <option value="UPI">UPI</option>
+        <option value="COD">COD</option>
+      </select>
+    </label><br><br>
+    <label>Gender:
+      <select name="gender">
+        <option value="male" selected>male</option>
+        <option value="female">female</option>
+        <option value="other">other</option>
+      </select>
+    </label><br><br>
+    <label>City:
+      <select name="city">
+        <option value="Hyderabad" selected>Hyderabad</option>
+        <option value="Mumbai">Mumbai</option>
+        <option value="Delhi">Delhi</option>
+        <option value="Bengaluru">Bengaluru</option>
+        <option value="Chennai">Chennai</option>
+      </select>
+    </label><br><br>
+    <button type="submit">Check Delivery</button>
+  </form>
+
+  <h3 id="out"></h3>
+  <p id="badge"></p>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("category")) cat.value = params.get("category");
+    if (params.get("order_value")) val.value = params.get("order_value");
+
+    f.onsubmit = async (e) => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(f));
+      d.order_value = +d.order_value;
+      d.age = +d.age;
+      d.loyalty_score = +d.loyalty_score;
+      const r = await fetch("/predict", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(d)
+      });
+      const j = await r.json();
+      const p = Number(j.delivery_probability);
+      out.innerText = "Delivery Probability: " + p;
+      if (p >= 0.8) {
+        badge.innerText = "Status: High delivery likelihood";
+      } else if (p >= 0.5) {
+        badge.innerText = "Status: Medium delivery likelihood";
+      } else {
+        badge.innerText = "Status: Low delivery likelihood";
+      }
+    };
+  </script>
+</body>
+</html>

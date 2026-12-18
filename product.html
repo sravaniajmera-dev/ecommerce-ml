@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Product Details - E-Commerce Store</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body style="font-family: Arial, sans-serif; max-width: 780px; margin: 32px auto; padding: 0 16px;">
+  <nav style="display: flex; gap: 16px; padding-bottom: 12px; border-bottom: 1px solid #ddd; margin-bottom: 20px;">
+    <a href="/">Home</a>
+    <a href="/products">Products</a>
+    <a href="/checkout">Checkout</a>
+  </nav>
+
+  <div id="info">Loading product...</div>
+  <h3>Customer Reviews</h3>
+  <ul id="reviews"></ul>
+
+  <script>
+    async function loadDetail() {
+      const params = new URLSearchParams(window.location.search);
+      const id = params.get("id") || "1";
+      const r = await fetch("/api/product?id=" + encodeURIComponent(id));
+      const j = await r.json();
+      if (!j.product) {
+        info.innerText = "Product not found.";
+        return;
+      }
+      const p = j.product;
+      info.innerHTML =
+        "<h2>" + p.product_name + "</h2>" +
+        "<p><b>Category:</b> " + p.category + "</p>" +
+        "<p><b>Price:</b> $" + p.price + "</p>" +
+        "<p><b>Stock:</b> " + p.stock + "</p>" +
+        "<p><b>Average Rating:</b> " + p.avg_rating + " (" + p.review_count + " reviews)</p>" +
+        "<p><a href='/checkout?category=" + encodeURIComponent(p.category) + "&order_value=" + encodeURIComponent(p.price) + "'>Check Delivery for This Product</a></p>";
+
+      const list = j.reviews || [];
+      reviews.innerHTML = list.length
+        ? list.map(function(rev) {
+            return "<li style='margin-bottom: 8px;'><b>Rating: " + rev.rating + "/5</b> - " + (rev.review_text || "") + "</li>";
+          }).join("")
+        : "<li>No reviews yet.</li>";
+    }
+    loadDetail();
+  </script>
+</body>
+</html>

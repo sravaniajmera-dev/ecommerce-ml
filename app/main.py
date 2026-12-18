@@ -8,12 +8,14 @@ from src.recommend import DATA_PATH, get_top_products
 
 TEMPLATE_DIR = Path(__file__).resolve().parent.parent / "template"
 
-PAGES = {
-    "/": "index.html",
-    "/products": "products.html",
-    "/product": "product.html",
-    "/checkout": "checkout.html",
+STATIC_FILES = {
+    "/": ("index.html", "text/html; charset=utf-8"),
+    "/products": ("products.html", "text/html; charset=utf-8"),
+    "/product": ("product.html", "text/html; charset=utf-8"),
+    "/checkout": ("checkout.html", "text/html; charset=utf-8"),
+    "/styles.css": ("styles.css", "text/css; charset=utf-8"),
 }
+
 
 def get_product_detail(product_id: int) -> dict:
     products = pd.read_excel(DATA_PATH, sheet_name="products")
@@ -52,19 +54,21 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         parsed = urlparse(self.path)
 
-        if parsed.path in PAGES:
-            file_path = TEMPLATE_DIR / PAGES[parsed.path]
+        if parsed.path in STATIC_FILES:
+            filename, content_type = STATIC_FILES[parsed.path]
+            file_path = TEMPLATE_DIR / filename
             if not file_path.exists():
                 self.send_response(404)
                 self.end_headers()
                 return
             body = file_path.read_bytes()
             self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
             self.end_headers()
             self.wfile.write(body)
             return
+
 
         if parsed.path == "/recommend":
             qs = parse_qs(parsed.query)
